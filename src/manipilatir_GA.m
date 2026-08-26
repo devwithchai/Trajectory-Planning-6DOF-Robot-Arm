@@ -111,6 +111,22 @@ for generation = 1:numGenerations
     population = newPopulation;
 end
 
+% Evaluate the final population before selecting the best individual
+fitness = zeros(populationSize, 1);
+for i = 1:populationSize
+    T_current = robot.fkine(population(i, :));
+    x_current = transl(T_current);
+
+    % Compute fitness function (Distance + Obstacle Avoidance)
+    dist_to_goal = norm(x_current - P2);
+    obstacle_penalty = 0;
+    d_obs = norm(x_current - obs_center);
+    if d_obs < obs_radius * 1.5
+        obstacle_penalty = (10/d_obs^4);
+    end
+    fitness(i) = dist_to_goal + obstacle_penalty;
+end
+
 % Find the best individual
 [~, bestIdx] = min(fitness);
 gbest = population(bestIdx, :);
