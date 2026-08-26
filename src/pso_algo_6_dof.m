@@ -56,9 +56,11 @@ numIterations = 500;
 w = 0.6 + 0.2 * rand; 
 c1 = 1.5 + 0.5 * rand; 
 c2 = 2.0 + 0.5 * rand; 
+lower_bounds = min(q1, q2);
+upper_bounds = max(q1, q2);
 
 % Initialize Particles
-particles = rand(numParticles, 6) * (max(q2) - min(q1)) + min(q1);
+particles = rand(numParticles, 6) .* (upper_bounds - lower_bounds) + lower_bounds;
 velocities = zeros(size(particles));
 pbest = particles;
 gbest = particles(1, :);
@@ -97,6 +99,7 @@ for iter = 1:numIterations
                         c1 * rand * (pbest(i, :) - particles(i, :)) + ...
                         c2 * rand * (gbest - particles(i, :));
         particles(i, :) = particles(i, :) + velocities(i, :);
+        particles(i, :) = max(lower_bounds, min(upper_bounds, particles(i, :)));
     end
 end
 

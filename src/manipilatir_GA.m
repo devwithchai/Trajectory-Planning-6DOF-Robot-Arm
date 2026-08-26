@@ -53,9 +53,11 @@ populationSize = 100;
 numGenerations = 500;
 mutationRate = 0.1;
 crossoverRate = 0.8;
+lower_bounds = min(q1, q2);
+upper_bounds = max(q1, q2);
 
 % Initialize Population
-population = rand(populationSize, 6) * (max(q2) - min(q1)) + min(q1);
+population = rand(populationSize, 6) .* (upper_bounds - lower_bounds) + lower_bounds;
 
 % GA Loop
 for generation = 1:numGenerations
@@ -103,7 +105,9 @@ for generation = 1:numGenerations
     for i = 1:populationSize
         if rand < mutationRate
             mutationPoint = randi(6);
-            newPopulation(i, mutationPoint) = rand * (max(q2) - min(q1)) + min(q1);
+            newPopulation(i, mutationPoint) = rand * ...
+                (upper_bounds(mutationPoint) - lower_bounds(mutationPoint)) + ...
+                lower_bounds(mutationPoint);
         end
     end
     
