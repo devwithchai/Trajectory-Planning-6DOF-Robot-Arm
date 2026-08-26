@@ -1,7 +1,7 @@
 clc; clear; close all;
 
-% Set random seed for varying outputs
-rng('shuffle');
+% Set fixed random seed for reproducible outputs
+rng(1);
 
 % Load Peter Corke's Robotics Toolbox
 startup_rvc;
