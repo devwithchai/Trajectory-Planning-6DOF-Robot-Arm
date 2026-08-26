@@ -107,7 +107,7 @@ fprintf('Best trajectory saved for future runs.\n');
 % Extract Optimized Trajectory (With PSO)
 [q_opt, qd, qdd] = jtraj(q1, gbest, linspace(0, 5, 100));
 
-% Compute trajectory path time (sum of Euclidean distances between points)
+% Compute Cartesian trajectory path length (sum of Euclidean distances between points)
 x_unopt = zeros(size(q_unopt,1), 3);
 x_opt = zeros(size(q_opt,1), 3);
 for i = 1:size(q_unopt,1)
@@ -118,16 +118,16 @@ for i = 1:size(q_opt,1)
     Ti_opt = robot.fkine(q_opt(i, :));
     x_opt(i, :) = transl(Ti_opt);
 end
-traj_time_unopt = sum(sqrt(sum(diff(x_unopt).^2, 2))); % Without PSO
-traj_time_opt = sum(sqrt(sum(diff(x_opt).^2, 2))); % With PSO
+traj_length_unopt = sum(sqrt(sum(diff(x_unopt).^2, 2))); % Without PSO
+traj_length_opt = sum(sqrt(sum(diff(x_opt).^2, 2))); % With PSO
 
 % Compute fitness function value for both paths
 fitness_unopt = norm(x_unopt(end, :) - P2); % Distance to goal (without PSO)
 fitness_opt = norm(x_opt(end, :) - P2); % Distance to goal (with PSO)
 
 % Display the results
-fprintf('Unoptimized Trajectory Path Time: %.4f seconds\n', traj_time_unopt);
-fprintf('Optimized Trajectory Path Time: %.4f seconds\n', traj_time_opt);
+fprintf('Unoptimized Trajectory Path Length: %.4f\n', traj_length_unopt);
+fprintf('Optimized Trajectory Path Length: %.4f\n', traj_length_opt);
 fprintf('Unoptimized Trajectory Fitness Value: %.4f\n', fitness_unopt);
 fprintf('Optimized Trajectory Fitness Value: %.4f\n', fitness_opt);
 
