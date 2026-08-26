@@ -62,13 +62,18 @@ for generation = 1:numGenerations
     % Evaluate Fitness
     fitness = zeros(populationSize, 1);
     for i = 1:populationSize
-        T_current = robot.fkine(population(i, :));
+        [T_current, T_all] = robot.fkine(population(i, :));
         x_current = transl(T_current);
+        robot_points = zeros(7, 3);
+        robot_points(1, :) = transl(robot.base);
+        for j = 1:6
+            robot_points(j + 1, :) = transl(T_all(:, :, j));
+        end
         
         % Compute fitness function (Distance + Obstacle Avoidance)
         dist_to_goal = norm(x_current - P2);
         obstacle_penalty = 0;
-        d_obs = norm(x_current - obs_center);
+        d_obs = minimum_link_obstacle_distance(robot_points, obs_center);
         if d_obs < obs_radius * 1.5  
             obstacle_penalty = (10/d_obs^4); 
         end
@@ -189,3 +194,24 @@ legend([h1, h2, h3, h4, h5], ...
 
 view(3);
 hold off;
+
+function min_distance = minimum_link_obstacle_distance(robot_points, obstacle_center)
+    min_distance = inf;
+
+    for j = 1:size(robot_points, 1) - 1
+        segment_start = robot_points(j, :);
+        segment_vector = robot_points(j + 1, :) - segment_start;
+        segment_length_squared = dot(segment_vector, segment_vector);
+
+        if segment_length_squared == 0
+            projection = 0;
+        else
+            projection = dot(obstacle_center - segment_start, segment_vector) / segment_length_squared;
+            projection = max(0, min(1, projection));
+        end
+
+        closest_point = segment_start + projection * segment_vector;
+        segment_distance = norm(obstacle_center - closest_point);
+        min_distance = min(min_distance, segment_distance);
+    end
+end
