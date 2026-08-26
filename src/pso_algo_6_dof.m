@@ -107,6 +107,27 @@ fprintf('Best trajectory saved for future runs.\n');
 % Extract Optimized Trajectory (With PSO)
 [q_opt, qd, qdd] = jtraj(q1, gbest, linspace(0, 5, 100));
 
+% Validate both trajectories against the spherical obstacle
+unopt_collision = false;
+opt_collision = false;
+for i = 1:size(q_unopt, 1)
+    T_unopt = robot.fkine(q_unopt(i, :));
+    x_unopt_current = transl(T_unopt);
+    if norm(x_unopt_current - obs_center) < obs_radius * 1.5
+        unopt_collision = true;
+    end
+end
+for i = 1:size(q_opt, 1)
+    T_opt = robot.fkine(q_opt(i, :));
+    x_opt_current = transl(T_opt);
+    if norm(x_opt_current - obs_center) < obs_radius * 1.5
+        opt_collision = true;
+    end
+end
+
+fprintf('Unoptimized trajectory collision detected: %d\n', unopt_collision);
+fprintf('Optimized trajectory collision detected: %d\n', opt_collision);
+
 % Compute trajectory path time (sum of Euclidean distances between points)
 x_unopt = zeros(size(q_unopt,1), 3);
 x_opt = zeros(size(q_opt,1), 3);
