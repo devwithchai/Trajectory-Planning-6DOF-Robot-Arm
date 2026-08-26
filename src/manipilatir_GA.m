@@ -119,8 +119,12 @@ gbest = population(bestIdx, :);
 save('best_gbest.mat', 'gbest');
 fprintf('Best trajectory saved for future runs.\n');
 
-% Extract Optimized Trajectory (With GA)
-[q_opt, qd, qdd] = jtraj(q1, gbest, linspace(0, 5, 100));
+% Generate optimized trajectory through the GA waypoint and to the goal
+[q_first, qd_first, qdd_first] = jtraj(q1, gbest, linspace(0, 2.5, 50));
+[q_second, qd_second, qdd_second] = jtraj(gbest, q2, linspace(2.5, 5, 51));
+q_opt = [q_first; q_second(2:end, :)];
+qd = [qd_first; qd_second(2:end, :)];
+qdd = [qdd_first; qdd_second(2:end, :)];
 
 % Compute trajectory path time (sum of Euclidean distances between points)
 x_unopt = zeros(size(q_unopt,1), 3);
